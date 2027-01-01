@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src wss://generativelanguage.googleapis.com https://generativelanguage.googleapis.com">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-title" content="SpeakBen">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<title>SpeakBen</title>
+<link rel="stylesheet" href="giaodien.css?v=2">
+</head>
+<body>
+<main>
+
+<section id="nha" hidden>
+  <header class="dau">
+    <p class="hieu"></p>
+    <button id="moCaiDat" class="nho"><span id="tenToi"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span class="an">Cài đặt</span></button>
+  </header>
+  <p id="loi" role="alert"></p>
+
+  <div id="canKhoa">
+    <h1>Lấy khóa Google, chỉ làm một lần</h1>
+    <p>Khóa này miễn phí và chỉ nằm trên máy của bạn.</p>
+    <ol>
+      <li><p>Mở trang Google, đăng nhập Gmail và đồng ý điều khoản. Bấm vào khóa có sẵn rồi sao chép. Nếu chưa có, bấm <b>Create API key</b>.</p>
+        <a class="nut" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Mở trang lấy khóa</a></li>
+      <li><p>Quay lại đây và bấm nút này. Nếu máy hỏi, chọn <b>Dán</b>.</p>
+        <button id="dan" class="nut">Dán khóa</button></li>
+    </ol>
+    <details><summary>Dán không được?</summary>
+      <label for="khoa">Chạm giữ ô này, chọn Dán</label>
+      <input id="khoa" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <label class="hang"><input id="nho" type="checkbox" checked> Nhớ khóa trên máy này. Bỏ chọn nếu đây là máy dùng chung.</label>
+      <button id="luu" class="nut">Dùng khóa này</button>
+    </details>
+  </div>
+
+  <div id="coKhoa" hidden>
+    <button id="chamnoi">
+      <span class="chuDeNay" id="tenChuDe"></span>
+      <span class="viet-tay" id="cauMau" lang="en"></span>
+      <span id="nghiaMau"></span>
+      <span class="goi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Chạm để nói với <b id="tenGs"></b></span></span>
+    </button>
+    <div class="ben">
+      <div id="tuan"><ol id="bayNgay" aria-label="Các ngày đã học tuần này"></ol><p id="tongNgay"></p></div>
+      <button class="muc" id="moCau"><b>Câu của tôi</b><span id="soCau"></span></button>
+      <button class="muc" id="moChuDe"><b>Chọn chủ đề khác</b><span id="soChuDe"></span></button>
+    </div>
+  </div>
+</section>
+
+<section id="chude" hidden>
+  <header class="dau"><h1>Chủ đề</h1><button class="nho ve">Đóng</button></header>
+  <p>Chạm vào chủ đề là bắt đầu nói. Xong một chủ đề, trang tự chuyển sang chủ đề kế tiếp.</p>
+  <div id="dsChuDe"></div>
+</section>
+
+<section id="cau" hidden>
+  <header class="dau"><h1>Câu của tôi</h1><button class="nho ve">Đóng</button></header>
+  <p id="loiCau"></p>
+  <button id="onNoi" class="nut">Ôn bằng giọng nói</button>
+  <ul id="dsCau"></ul>
+</section>
+
+<section id="caidat" hidden>
+  <header class="dau"><h1>Cài đặt</h1><button class="nho ve">Đóng</button></header>
+  <h2>Ai đang học?</h2>
+  <div id="dsNguoi"></div>
+  <button id="themNguoi" class="chu">Thêm người dùng chung máy này</button>
+  <h2 id="h_toi"></h2>
+  <label for="tenSua">Tên</label>
+  <input id="tenSua" type="text" maxlength="20" autocomplete="off">
+  <label for="mucSua">Trình độ</label>
+  <select id="mucSua"></select>
+  <fieldset><legend>Giọng gia sư</legend>
+    <label class="hang"><input type="radio" name="giong" id="g_nam"> Ben, giọng nam</label>
+    <label class="hang"><input type="radio" name="giong" id="g_nu"> Anna, giọng nữ</label>
+  </fieldset>
+  <button id="xoaNguoi" class="chu xoa"></button>
+  <h2>Máy này</h2>
+  <label class="hang" id="oTaiNghe"><input id="taiNghe" type="checkbox"> Tôi đang đeo tai nghe. Khi chọn, bạn có thể nói chen lúc gia sư đang nói.</label>
+  <p>Người nhà dùng máy khác thì mở cùng đường link này và tự lấy khóa của mình.</p>
+  <button id="doiKhoa" class="chu xoa">Xóa khóa Google khỏi máy này</button>
+  <p class="mo">Dành cho người từ 18 tuổi, theo điều khoản của Google. Giọng nói được gửi thẳng tới Google để xử lý. Với gói miễn phí, Google có thể dùng nội dung đó để cải thiện sản phẩm, nên đừng nói thông tin riêng tư. Tên, câu đã học và số ngày học chỉ lưu trên máy này.</p>
+</section>
+
+<section id="noi" hidden>
+  <div class="luot"><i id="muc" aria-hidden="true"></i><p id="trangthai" role="status">Đang kết nối</p></div>
+  <div id="chu" tabindex="0" aria-label="Lời đang nói, tiếng Anh và tiếng Việt"></div>
+  <div id="meo"><p>Đặt điện thoại xuống, để màn hình sáng. Bạn nói tiếng Việt, tiếng Anh hay lẫn lộn đều được.</p>
+    <p>Lúc nào cũng có thể nói: “giải thích”, “nói chậm lại”, “kết thúc buổi học”.</p></div>
+  <button id="dung" class="nut">Kết thúc</button>
+</section>
+
+<section id="xong" hidden>
+  <h1 id="tomtat"></h1>
+  <p id="lyDo"></p>
+  <ul id="cauBuoi"></ul>
+  <fieldset id="doKho"><legend>Buổi sau nên thế nào?</legend>
+    <div class="ba"><label><input type="radio" name="kho" value="-1"><span>Dễ hơn</span></label><label><input type="radio" name="kho" value="0" checked><span>Như hôm nay</span></label><label><input type="radio" name="kho" value="1"><span>Khó hơn</span></label></div>
+    <p id="mucMoi" class="mo" role="status"></p></fieldset>
+  <div class="hai"><button id="lai" class="nut">Nói tiếp</button><button id="veNha" class="nut vien">Về trang đầu</button></div>
+  <details><summary>Xem lại lời đã nói</summary><p class="mo">Máy tự ghi nên có thể sai chữ.</p><div id="loithoai"></div></details>
+</section>
+
+</main>
+<script src="chude.js?v=2"></script>
+<script src="dulieu.js?v=2"></script>
+<script src="giasu.js?v=2"></script>
+<script src="giaodien.js?v=2"></script>
+</body>
+</html>
