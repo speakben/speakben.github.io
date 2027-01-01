@@ -53,7 +53,7 @@ let khoaDung = "", dangMo = false;
 
 function b64(buf){ const u = new Uint8Array(buf); let t = ""; for (let i = 0; i < u.length; i++) t += String.fromCharCode(u[i]); return btoa(t); }
 // Cả màn hình đổi màu theo người đang nói, để đứng xa cũng biết đến lượt ai.
-function trangThai(t, anna){ if ($("trangthai").textContent !== t) $("trangthai").textContent = t; document.body.dataset.luot = anna ? "giasu" : t === NGHE ? "ban" : "cho"; }
+function trangThai(t, anna){ if ($("trangthai").textContent !== t) $("trangthai").textContent = t; const l = anna ? "giasu" : t === NGHE ? "ban" : "cho"; if (document.body.dataset.luot !== l) { document.body.dataset.luot = l; window.nguoi?.luot(l); } }
 const NGHE = "Mời bạn nói";
 
 function tieng(hz){ // báo bằng âm thanh vì người học không nhìn màn hình
@@ -90,6 +90,7 @@ async function batDau(kieu){
     p.ra = new AudioContext({ sampleRate: 24000 }); p.vao = new AudioContext();
     const mo = [p.ra.resume(), p.vao.resume(), p.vao.audioWorklet.addModule("mic.js")];
     await Promise.all(mo);
+    p.loa = p.ra.createGain(); p.loa.connect(p.ra.destination); window.nguoi?.tieng(p.ra, p.loa); // nhân vật chỉ nghe ké để mấp máy miệng
     p.nut = new AudioWorkletNode(p.vao, "mic"); const cam = p.vao.createGain(); cam.gain.value = 0;
     p.nut.connect(cam).connect(p.vao.destination);
     p.nut.port.onmessage = e => micDen(p, e.data);
@@ -200,7 +201,7 @@ function nhan(p, m){
 function phat(p, d){
   const t = atob(d), n = t.length >> 1, b = p.ra.createBuffer(1, n, 24000), a = b.getChannelData(0);
   for (let i = 0; i < n; i++) { const v = t.charCodeAt(2*i) | t.charCodeAt(2*i+1) << 8; a[i] = (v > 32767 ? v - 65536 : v) / 32768; }
-  const q = p.ra.createBufferSource(); q.buffer = b; q.connect(p.ra.destination);
+  const q = p.ra.createBufferSource(); q.buffer = b; q.connect(p.loa);
   p.ke = Math.max(p.ke, p.ra.currentTime + .06); q.start(p.ke); p.ke += b.duration;
   p.nguon.add(q); trangThai(p.giaSu.ten + " đang nói", true); $("muc").style.setProperty("--to", 0);
   q.onended = () => { if (!p.nguon.delete(q) || p.nguon.size || s !== p) return; p.chan = Date.now() + 300; if (p.ketThuc) ketThuc(); else if (p.sanSang) trangThai(NGHE); };
@@ -302,6 +303,7 @@ function chamCau(p){
     for (const [en, vi] of [...mau, ...cuaGs]) {
       if (!coNoi(x.t, en)) continue;
       const vuaNghe = gan.length && coNoi(gan[gan.length - 1].t, en), k = khoaCau(en), kq = ghiCau(p.n, en, vi, !vuaNghe);
+      if (kq) window.nguoi?.mung();
       if (kq || !p.moi.has(k)) p.moi.set(k, { en, vi, kq: kq || p.moi.get(k)?.kq || "" });
     }
   }

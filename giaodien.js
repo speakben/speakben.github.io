@@ -3,11 +3,19 @@
 const MAN = ["nha", "chude", "cau", "caidat", "noi", "xong"];
 function hien(id){
   for (const k of MAN) $(k).hidden = k !== id;
-  if (id !== "noi") document.body.dataset.luot = "";
-  document.querySelector("meta[name=theme-color]").content = id === "noi" ? "#eeebfb" : "#ffffff";
+  if (id !== "noi") { document.body.dataset.luot = ""; window.nguoi?.luot(""); window.nguoi?.het(); }
+  document.querySelector("meta[name=theme-color]").content = id === "noi" ? "#eeebfb" : "#ffd23f";
   ({ nha: veNha, chude: veChuDe, cau: veCau, caidat: veCaiDat })[id]?.();
-  scrollTo(0, 0);
+  datNguoi(id); scrollTo(0, 0);
 }
+// Ảnh tĩnh hiện ngay, nhân vật 3D thay vào khi tải xong.
+function datNguoi(id){
+  const o = { nha: "nguoiNha", noi: "nguoiNoi", xong: "nguoiXong" }[id], ten = toi().giong === "nu" ? "anna" : "ben";
+  if (!o) return window.nguoi?.cat();
+  const a = $(o).querySelector("img"), src = `nguoi/${ten}-${id === "nha" ? "nha" : "noi"}.webp?v=2`; if (a.getAttribute("src") !== src) a.src = src;
+  window.nguoi?.dat($(o), id === "nha" ? "nha" : "noi", ten); if (id === "xong") window.nguoi?.mung();
+}
+addEventListener("nguoi-san-sang", () => datNguoi(MAN.find(k => !$(k).hidden)));
 function tao(the, lop, chu){ const e = document.createElement(the); if (lop) e.className = lop; if (chu != null) e.textContent = chu; return e; }
 
 // Nút quay lại của điện thoại đưa về trang đầu, không thoát khỏi trang.
@@ -18,7 +26,8 @@ for (const b of document.querySelectorAll(".ve")) b.onclick = () => history.stat
 function veNha(){
   const n = toi(), cd = chuDeCua(n), g = GIONG[n.giong];
   $("canKhoa").hidden = !!khoaDung; $("coKhoa").hidden = !khoaDung;
-  $("tenToi").textContent = n.ten; $("tenGs").textContent = g.ten;
+  $("tenToi").textContent = n.ten; $("tenGs").textContent = $("tenGs2").textContent = g.ten;
+  document.querySelector(".the-cau").hidden = !khoaDung;
   const c = cd.cau.find(c => !cauCua(n, c[0])) || cd.cau[0] || ["Let's talk.", "Mình nói chuyện nhé."];
   $("tenChuDe").textContent = cd.ten; $("cauMau").textContent = c[0]; $("nghiaMau").textContent = c[1];
   $("bayNgay").replaceChildren(...tuanNay(n).map(d => { const e = tao("li", (d.hoc ? "hoc" : "") + (d.nay ? " nay" : ""), d.ten); e.append(tao("span", "an", d.hoc ? " đã học" : " chưa học")); return e; }));
@@ -127,7 +136,7 @@ $("oTaiNghe").hidden = !IOS; $("taiNghe").checked = !!kho.doc("anna_tai_nghe");
 $("chamnoi").onclick = () => batDau(); $("lai").onclick = () => batDau(); $("onNoi").onclick = () => batDau("on");
 $("dung").onclick = ketThuc; $("veNha").onclick = () => hien("nha");
 $("moCaiDat").onclick = () => moMan("caidat"); $("moChuDe").onclick = () => moMan("chude"); $("moCau").onclick = () => moMan("cau");
-document.querySelector(".hieu").textContent = TEN_TRANG;
+document.querySelector(".hieu span").textContent = TEN_TRANG;
 navigator.storage?.persist?.().catch(() => {});
 khoaDung = kho.doc("anna_khoa"); hien("nha");
 
